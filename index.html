@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Peanut's Trophy Utils — Hypixel SkyBlock</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0d0f14;--bg2:#13161d;--bg3:#1a1e27;--bg4:#222733;
+    --border:#2e3445;--border2:#3d4560;
+    --text:#e8eaf0;--text2:#9aa0b8;--text3:#5c637a;
+    --gold:#f5c842;--teal:#3ecfaa;--teal2:#28a085;
+    --purple:#9b72f5;--diamond:#76e0f5;--red:#f04f5a;
+    --bronze-col:#cd7f32;--silver-col:#aab4c4;
+    --font-head:'Syne',sans-serif;--font-mono:'Space Mono',monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:var(--font-head);min-height:100vh;}
+
+  .header{background:var(--bg2);border-bottom:1px solid var(--border);padding:18px 32px;display:flex;align-items:center;gap:20px;position:sticky;top:0;z-index:100;}
+  .header h1{font-size:20px;font-weight:800;letter-spacing:-.5px;color:var(--gold);}
+  .header p{font-size:12px;color:var(--text3);font-family:var(--font-mono);margin-top:2px;}
+  .mode-tabs{display:flex;margin-left:auto;border:1px solid var(--border);border-radius:8px;overflow:hidden;}
+  .mode-tab{padding:8px 18px;font-size:13px;font-weight:700;font-family:var(--font-head);background:transparent;border:none;color:var(--text2);cursor:pointer;transition:all .15s;}
+  .mode-tab.active{background:var(--gold);color:#000;}
+  .mode-tab:hover:not(.active){background:var(--bg3);color:var(--text);}
+
+  .app{display:grid;grid-template-columns:330px 1fr;min-height:calc(100vh - 65px);}
+  .sidebar{background:var(--bg2);border-right:1px solid var(--border);padding:24px 20px;overflow-y:auto;display:flex;flex-direction:column;gap:20px;}
+  .main{padding:28px 32px;overflow-y:auto;display:flex;flex-direction:column;gap:24px;}
+
+  .section{background:var(--bg3);border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+  .section-header{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--bg4);border-bottom:1px solid var(--border);cursor:pointer;user-select:none;}
+  .section-header h3{font-size:13px;font-weight:700;color:var(--text);letter-spacing:.5px;text-transform:uppercase;flex:1;}
+  .section-header .chevron{font-size:11px;color:var(--text3);transition:transform .2s;}
+  .section-header.collapsed .chevron{transform:rotate(-90deg);}
+  .section-body{padding:14px 16px;display:flex;flex-direction:column;gap:10px;}
+  .section-body.hidden{display:none;}
+
+  .input-row{display:flex;align-items:center;gap:10px;}
+  .input-row label{font-size:12px;color:var(--text2);flex:1;line-height:1.3;}
+  .input-row label span{display:block;font-size:10px;color:var(--text3);font-family:var(--font-mono);margin-top:1px;}
+  input[type="number"]{width:72px;background:var(--bg);border:1px solid var(--border2);border-radius:6px;color:var(--text);font-family:var(--font-mono);font-size:13px;padding:6px 8px;text-align:right;outline:none;transition:border-color .15s;}
+  input[type="number"]:focus{border-color:var(--gold);}
+  select{background:var(--bg);border:1px solid var(--border2);border-radius:6px;color:var(--text);font-family:var(--font-head);font-size:12px;padding:6px 8px;outline:none;cursor:pointer;width:100%;transition:border-color .15s;}
+  select:focus{border-color:var(--gold);}
+  .toggle-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--border);}
+  .toggle-row:last-child{border-bottom:none;}
+  .toggle-row label{font-size:12px;color:var(--text2);flex:1;cursor:pointer;}
+  .toggle-row label span{display:block;font-size:10px;color:var(--text3);font-family:var(--font-mono);}
+  .toggle-row input[type="checkbox"]{width:16px;height:16px;accent-color:var(--gold);cursor:pointer;flex-shrink:0;}
+  .select-row{display:flex;align-items:center;gap:10px;}
+  .select-row label{font-size:12px;color:var(--text2);white-space:nowrap;}
+  .select-row select{flex:1;}
+  .divider-label{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1px;font-family:var(--font-mono);padding:4px 0 8px;border-bottom:1px solid var(--border);margin-bottom:4px;}
+
+  .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+  .stat-card{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:14px;}
+  .stat-card .label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;font-family:var(--font-mono);}
+  .stat-card .value{font-size:22px;font-weight:800;margin-top:4px;}
+  .stat-card .sub{font-size:10px;color:var(--text2);margin-top:2px;font-family:var(--font-mono);}
+  .stat-card.c-gold{border-color:rgba(245,200,66,.4);}.stat-card.c-gold .value{color:var(--gold);}
+  .stat-card.c-teal .value{color:var(--teal);}
+  .stat-card.c-purple .value{color:var(--purple);}
+  .stat-card.c-diamond{border-color:rgba(118,224,245,.3);}.stat-card.c-diamond .value{color:var(--diamond);}
+
+  .trophy-table{width:100%;border-collapse:collapse;font-size:12px;}
+  .trophy-table th{background:var(--bg4);color:var(--text3);font-size:10px;text-transform:uppercase;letter-spacing:.5px;padding:8px 10px;text-align:left;border-bottom:1px solid var(--border);font-family:var(--font-mono);white-space:nowrap;}
+  .trophy-table td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:middle;}
+  .trophy-table tr:last-child td{border-bottom:none;}
+  .trophy-table tr:hover td{background:var(--bg4);}
+  .fish-name{font-weight:700;font-size:12px;}
+  .fish-req{font-size:10px;color:var(--text3);font-family:var(--font-mono);margin-top:2px;max-width:220px;}
+
+  .tier-badge{display:inline-block;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:700;font-family:var(--font-mono);}
+  .tb-gold{background:rgba(245,200,66,.15);color:var(--gold);border:1px solid rgba(245,200,66,.3);}
+  .tb-diamond{background:rgba(118,224,245,.15);color:var(--diamond);border:1px solid rgba(118,224,245,.3);}
+
+  .fs-bar-wrap{height:22px;background:var(--bg);border-radius:6px;border:1px solid var(--border);overflow:hidden;}
+  .fs-bar{height:100%;background:linear-gradient(90deg,var(--teal2),var(--teal));border-radius:6px;transition:width .3s;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;min-width:4px;}
+  .fs-bar span{font-family:var(--font-mono);font-size:11px;font-weight:700;color:#000;white-space:nowrap;}
+  .fs-cap-label{font-size:11px;color:var(--text3);font-family:var(--font-mono);text-align:right;margin-top:4px;}
+
+  .pity-row{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:6px;padding:8px 12px;border:1px solid var(--border);margin-bottom:6px;}
+  .pity-row .fish-label{font-size:11px;font-weight:700;min-width:130px;}
+  .pity-bar-wrap{background:var(--bg3);border-radius:4px;height:5px;width:100%;overflow:hidden;}
+  .pity-bar{height:100%;border-radius:4px;transition:width .3s;}
+
+  .note{font-size:11px;color:var(--text3);font-family:var(--font-mono);line-height:1.6;}
+  .note a{color:var(--teal);text-decoration:none;}
+
+  /* Visibility — JS overrides display inline; these are the CSS defaults */
+  .show-crimson { display: none; }
+  .show-lotus   { display: none; }
+
+  @media(max-width:1100px){.stat-grid{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:900px){.app{grid-template-columns:1fr;}.sidebar{border-right:none;border-bottom:1px solid var(--border);}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <span style="font-size:28px">🐟</span>
+  <div>
+    <h1>Peanut's Trophy Utils</h1>
+    <p>Hypixel SkyBlock · v1.3</p>
+  </div>
+  <div class="mode-tabs">
+    <button class="mode-tab active" onclick="setMode('crimson')" id="tab-crimson">🔥 Crimson Isle</button>
+    <button class="mode-tab" onclick="setMode('lotus')" id="tab-lotus">🐸 Lotus Atoll</button>
+  </div>
+</div>
+
+<div class="app">
+<aside class="sidebar">
+
+  <div class="section">
+    <div class="section-header" onclick="toggleSection(this)">
+      <span style="font-size:16px">⚡</span><h3>Fishing Speed</h3><span class="chevron">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="input-row">
+        <label>Fishing Speed <span id="fs-cap-note">cap: 350 (Crimson Isle)</span></label>
+        <div style="display:flex;align-items:center;gap:8px;width:100%">
+  <input type="range" id="fs-input" value="262" min="0" max="400" step="1"
+         oninput="document.getElementById('fs-value').textContent=this.value;update()"
+         style="flex:1">
+  <span id="fs-value" style="font-family:var(--font-mono);min-width:40px">262</span>
+</div>
+      </div>
+      <div class="fs-cap-label" id="fs-cap-display"></div>
+      <div class="divider-label" style="margin-top:6px">Rod Enchants</div>
+      <div class="select-row">
+        <label>Flash level</label>
+        <select id="flash-level" onchange="update()">
+          <option value="0">None</option>
+          <option value="1">Flash I — 1% skip</option>
+          <option value="2">Flash II — 2%</option>
+          <option value="3">Flash III — 3%</option>
+          <option value="4">Flash IV — 4%</option>
+          <option value="5">Flash V — 5%</option>
+        </select>
+      </div>
+      <div class="select-row">
+        <label>Quick Bite</label>
+        <select id="quick-bite" onchange="update()">
+          <option value="0">None</option>
+          <option value="1">QB I — 5% faster</option>
+          <option value="2">QB II — 10%</option>
+          <option value="3">QB III — 15%</option>
+          <option value="4">QB IV — 20%</option>
+          <option value="5">QB V — 25%</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header" onclick="toggleSection(this)">
+      <span style="font-size:16px">♔</span><h3>Trophy Chance &amp; Buffs</h3><span class="chevron">▼</span>
+    </div>
+    <div class="section-body">
+
+      <div class="input-row">
+        <label>Base Trophy Chance <span>cap: 150 · affects all catch %</span></label>
+        <input type="number" id="tc-input" value="97" min="0" max="150" oninput="update()">
+      </div>
+
+      <div class="input-row show-crimson" id="mana-row">
+        <label>Total Mana <span>Mana Ray catch % = Mana ÷ 1000, capped at 100%</span></label>
+        <input type="number" id="mana-input" value="1200" min="0" max="99999" oninput="onManaChange()">
+      </div>
+
+      <div class="divider-label" style="margin-top:4px">Tier Chance Buffs</div>
+
+      <div class="toggle-row">
+        <label>Midas Lure (Marigold) <span>+2–20% bonus Gold &amp; All tier chance</span></label>
+        <input type="checkbox" id="buff-midas" onchange="update()">
+      </div>
+      <div class="select-row" id="midas-level-row" style="display:none;padding-bottom:6px">
+        <label>Level</label>
+        <select id="midas-level" onchange="update()">
+          <option value="2">Lv1 +2%</option><option value="4">Lv2 +4%</option><option value="6">Lv3 +6%</option>
+          <option value="8">Lv4 +8%</option><option value="10">Lv5 +10%</option><option value="12">Lv6 +12%</option>
+          <option value="14">Lv7 +14%</option><option value="16">Lv8 +16%</option><option value="18">Lv9 +18%</option>
+          <option value="20" selected>Lv10 +20%</option>
+        </select>
+      </div>
+
+      <div class="toggle-row">
+        <label>Radiant Fisher (Gemma) <span>+2–20% bonus Diamond &amp; All tier chance</span></label>
+        <input type="checkbox" id="buff-radiant" onchange="update()">
+      </div>
+      <div class="select-row" id="radiant-level-row" style="display:none;padding-bottom:6px">
+        <label>Level</label>
+        <select id="radiant-level" onchange="update()">
+          <option value="2">Lv1 +2%</option><option value="4">Lv2 +4%</option><option value="6">Lv3 +6%</option>
+          <option value="8">Lv4 +8%</option><option value="10">Lv5 +10%</option><option value="12">Lv6 +12%</option>
+          <option value="14">Lv7 +14%</option><option value="16">Lv8 +16%</option><option value="18">Lv9 +18%</option>
+          <option value="20" selected>Lv10 +20%</option>
+        </select>
+      </div>
+
+      <div class="toggle-row">
+        <label>Barrel of Riches <span>+10% bonus Gold tier chance</span></label>
+        <input type="checkbox" id="buff-barrel" onchange="update()">
+      </div>
+      <div class="toggle-row">
+        <label>Lotus Crown <span>+10% bonus Diamond tier chance</span></label>
+        <input type="checkbox" id="buff-lotus-crown" onchange="update()">
+      </div>
+
+      <div class="toggle-row show-lotus">
+        <label> Flipflopper Shard <span>+0.5–5% bonus Gold frog tier</span></label>
+        <input type="checkbox" id="buff-golden-froggles" onchange="update()">
+      </div>
+      <div class="select-row show-lotus" id="golden-froggles-row" style="display:none;padding-bottom:6px">
+        <label>Level</label>
+        <select id="golden-froggles-level" onchange="update()">
+          <option value="0.5">Lv1 +0.5%</option><option value="1">Lv2 +1%</option><option value="1.5">Lv3 +1.5%</option>
+          <option value="2">Lv4 +2%</option><option value="2.5">Lv5 +2.5%</option><option value="3">Lv6 +3%</option>
+          <option value="3.5">Lv7 +3.5%</option><option value="4">Lv8 +4%</option><option value="4.5">Lv9 +4.5%</option>
+          <option value="5" selected>Lv10 +5%</option>
+        </select>
+      </div>
+
+      <div class="toggle-row show-lotus">
+        <label>Seashine Shard <span>+0.5–5% bonus Diamond frog tier</span></label>
+        <input type="checkbox" id="buff-diamond-froggles" onchange="update()">
+      </div>
+      <div class="select-row show-lotus" id="diamond-froggles-row" style="display:none;padding-bottom:6px">
+        <label>Level</label>
+        <select id="diamond-froggles-level" onchange="update()">
+          <option value="0.5">Lv1 +0.5%</option><option value="1">Lv2 +1%</option><option value="1.5">Lv3 +1.5%</option>
+          <option value="2">Lv4 +2%</option><option value="2.5">Lv5 +2.5%</option><option value="3">Lv6 +3%</option>
+          <option value="3.5">Lv7 +3.5%</option><option value="4">Lv8 +4%</option><option value="4.5">Lv9 +4.5%</option>
+          <option value="5" selected>Lv10 +5%</option>
+        </select>
+      </div>
+
+      <div class="toggle-row show-lotus">
+        <label>Hi-Vis Helmet — Golden Froggles <span>+5% bonus Gold frog tier (Lotus VII unlock)</span></label>
+        <input type="checkbox" id="buff-hiviz-gold" onchange="update()">
+      </div>
+      <div class="toggle-row show-lotus">
+        <label>Hi-Vis Helmet — Diamond Froggles <span>+10% Gold / +5% Diamond frog tier (Lotus XI)</span></label>
+        <input type="checkbox" id="buff-hiviz-diamond" onchange="update()">
+      </div>
+
+      <div class="divider-label" style="margin-top:4px">Rod Enchant</div>
+      <div class="select-row">
+        <label>Charm level</label>
+        <select id="charm-level" onchange="update()">
+          <option value="0">None</option>
+          <option value="1">Charm I (+5% Silver/Gold/Diamond)</option>
+          <option value="2">Charm II (+10%)</option>
+          <option value="3">Charm III (+15%)</option>
+          <option value="4">Charm IV (+17%)</option>
+          <option value="5">Charm V (+20%)</option>
+          <option value="6">Charm VI (+25%)</option>
+        </select>
+      </div>
+
+      <div class="divider-label" style="margin-top:4px">Pets</div>
+
+      <div class="toggle-row show-crimson" id="spino-row">
+        <label>Spinosaurus Pet — Pursuit <span>+10% bonus Gold &amp; Diamond tier chance on Trophy Fish</span></label>
+        <input type="checkbox" id="buff-spino" onchange="update()">
+      </div>
+
+      <div class="toggle-row show-lotus" id="frog-pet-row">
+        <label>MYTHIC Frog Pet — Home Sweet Home <span>+10% bonus Gold &amp; Diamond tier chance on Trophy Frogs</span></label>
+        <input type="checkbox" id="buff-frog-pet" onchange="update()">
+      </div>
+
+      <div class="toggle-row show-crimson" id="slug-pet-row">
+        <label>Slug Pet <span>Slugfish only requires 10s cast time instead of 20s</span></label>
+        <input type="checkbox" id="buff-slug-pet" onchange="update()">
+      </div>
+
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header" onclick="toggleSection(this)">
+      <span style="font-size:16px">🎯</span><h3>Target Trophy</h3><span class="chevron">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="select-row">
+        <label>Trophy</label>
+        <select id="target-fish" onchange="update()"></select>
+      </div>
+      <div id="target-req" class="note" style="margin-top:4px;color:var(--text2)"></div>
+    </div>
+  </div>
+
+</aside>
+
+<main class="main">
+
+  <div class="stat-grid">
+    <div class="stat-card c-gold">
+      <div class="label">Casts / Hour</div>
+      <div class="value" id="stat-cph">—</div>
+      <div class="sub" id="stat-casttime">avg cast time</div>
+    </div>
+    <div class="stat-card c-teal">
+      <div class="label">Target Catches / Hour</div>
+      <div class="value" id="stat-tph">—</div>
+      <div class="sub" id="stat-tph-sub">any tier</div>
+    </div>
+    <div class="stat-card c-gold">
+      <div class="label">Gold Catches / Hour</div>
+      <div class="value" id="stat-gold-cph">—</div>
+      <div class="sub" id="stat-gold-cph-sub">gold tier</div>
+    </div>
+    <div class="stat-card c-diamond">
+      <div class="label">Diamond Catches / Hour</div>
+      <div class="value" id="stat-diamond-cph">—</div>
+      <div class="sub" id="stat-diamond-cph-sub">diamond tier</div>
+    </div>
+    <div class="stat-card c-purple">
+      <div class="label">Trophy Chance</div>
+      <div class="value" id="stat-tc-final">—</div>
+      <div class="sub" id="stat-tc-mult">multiplier</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Catch % / Cast</div>
+      <div class="value" id="stat-catch-pct" style="font-size:18px">—</div>
+      <div class="sub">any tier</div>
+    </div>
+    <div class="stat-card c-gold">
+      <div class="label">Gold Pity ETA</div>
+      <div class="value" id="stat-gold-pity" style="font-size:18px">—</div>
+      <div class="sub" id="stat-gold-pity-sub">100 catches</div>
+    </div>
+    <div class="stat-card c-diamond">
+      <div class="label">Diamond Pity ETA</div>
+      <div class="value" id="stat-diamond-pity" style="font-size:18px">—</div>
+      <div class="sub" id="stat-diamond-pity-sub">600 catches</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header" onclick="toggleSection(this)">
+      <span style="font-size:16px">📊</span><h3>All Trophy Rates</h3><span class="chevron">▼</span>
+    </div>
+    <div class="section-body" style="padding:0;overflow-x:auto">
+      <table class="trophy-table">
+        <thead>
+          <tr>
+            <th>Trophy</th>
+            <th>Rarity</th>
+            <th>Base %</th>
+            <th>Final %</th>
+            <th>/hr (any)</th>
+            <th>+Bonus Gold tier %</th>
+            <th>+Bonus Diam tier %</th>
+            <th>Gold /hr</th>
+            <th>Diamond /hr</th>
+            <th>Gold pity ETA</th>
+            <th>Diam pity ETA</th>
+          </tr>
+        </thead>
+        <tbody id="trophy-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header" onclick="toggleSection(this)">
+      <span style="font-size:16px">⏳</span><h3>Pity Tracker</h3><span class="chevron">▼</span>
+    </div>
+    <div class="section-body">
+      <p class="note" style="margin-bottom:10px">
+        Log your catches toward Gold/Diamond pity. Standard pity: Gold at 100, Diamond at 600.
+        Exploding Frog &amp; Puddle Jumper: 50/300.
+      </p>
+      <div id="pity-tracker-content"></div>
+    </div>
+  </div>
+
+  <div class="note" style="border-top:1px solid var(--border);padding-top:16px">
+    i love math, hehe im a little math chud!(formulas):<br>
+    FS formula: Ticks = BaseTicks − (FS/Cap × BaseTicks), avg 300 base ticks, 0.5s cast overhead.<br>
+    Slugfish: effective cast time = max(calculated time, 20s). With Slug Pet: max(calculated time, 10s).<br>
+    Trophy Chance formula: FinalChance = Base × (1 + TC/100), cap 150 TC = 2.5× multiplier.<br>
+    Base tier chances (before buffs): Bronze 73.353%, Silver 24.451%, Gold 1.996%, Diamond 0.2%.<br>
+    Tier buffs are multiplicative: Gold rate = BASE × (1+charm) × (1+midas) × (1+spino) × ...<br>
+    Gold/Diamond /hr = (catches/hr) × final tier rate.<br>
+    Gold pity ETA = remaining pity catches ÷ Gold catches/hr. Diamond pity ETA = remaining ÷ Diamond catches/hr.<br>
+
+    Wiki:
+    <a href="https://hypixelskyblock.minecraft.wiki/w/Trophy_Fish" target="_blank">Trophy Fish Wiki</a> ·
+    <a href="https://hypixelskyblock.minecraft.wiki/w/Trophy_Frogs" target="_blank">Trophy Frogs Wiki</a><br>
+    Issues or suggestions? DM <strong style="color:var(--gold)">PeanutTable</strong> on Discord.
+  </div>
+
+</main>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════════════════
+const RC = {
+  common:'#aab4c4', uncommon:'#55cc55', rare:'#5599ff', epic:'#cc55cc', legendary:'#f5c842'
+};
+
+const TROPHY_FISH = [
+  { id:'sulphur_skitter',   name:'Sulphur Skitter',       rarity:'common',    base:0.30,  req:'Within 4 blocks of Sulphur Ore',                           goldPity:100, diamondPity:600 },
+  { id:'blobfish',          name:'Blobfish',              rarity:'common',    base:0.25,  req:'No requirement',                                            goldPity:100, diamondPity:600 },
+  { id:'obfuscated_1',      name:'Obfuscated-1',          rarity:'common',    base:0.25,  req:'Caught with Corrupted Bait (also drops from Sea Creatures)', goldPity:100, diamondPity:600 },
+  { id:'gusher',            name:'Gusher',                rarity:'common',    base:0.20,  req:'Caught 7–16 min after a Volcano eruption',                  goldPity:100, diamondPity:600 },
+  { id:'steaming_flounder', name:'Steaming-Hot Flounder', rarity:'common',    base:0.20,  req:'Bobber within 2 blocks of a Geyser (Blazing Volcano)',      goldPity:100, diamondPity:600 },
+  { id:'slugfish',          name:'Slugfish',              rarity:'uncommon',  base:0.15,  req:'≥20s between cast and reel (10s with Slug Pet)',             goldPity:100, diamondPity:600, isSlugfish:true },
+  { id:'obfuscated_2',      name:'Obfuscated-2',          rarity:'uncommon',  base:0.20,  req:'Caught using Obfuscated-1 as bait',                         goldPity:100, diamondPity:600 },
+  { id:'flyfish',           name:'Flyfish',               rarity:'uncommon',  base:0.08,  req:'Bobber in Blazing Volcano, ≥8 blocks below player',          goldPity:100, diamondPity:600 },
+  { id:'obfuscated_3',      name:'Obfuscated-3',          rarity:'rare',      base:0.10,  req:'Caught using Obfuscated-2 as bait',                         goldPity:100, diamondPity:600 },
+  { id:'lavahorse',         name:'Lavahorse',             rarity:'rare',      base:0.04,  req:'No requirement',                                            goldPity:100, diamondPity:600 },
+  { id:'vanille',           name:'Vanille',               rarity:'rare',      base:0.08,  req:'Must use Starter Lava Rod with no enchantments',             goldPity:100, diamondPity:600 },
+  { id:'volcanic_stone',    name:'Volcanic Stonefish',    rarity:'rare',      base:0.03,  req:'Bobber in Blazing Volcano',                                  goldPity:100, diamondPity:600 },
+  { id:'mana_ray',          name:'Mana Ray',              rarity:'rare',      base:null,  req:'Requires ≥1200 Mana — catch % = Mana ÷ 1000, capped at 100%', goldPity:100, diamondPity:600, manaScaled:true },
+  { id:'karate_fish',       name:'Karate Fish',           rarity:'epic',      base:0.02,  req:'Bobber in the Dojo',                                        goldPity:100, diamondPity:600 },
+  { id:'moldfin',           name:'Moldfin',               rarity:'epic',      base:0.02,  req:'Bobber in Mystic Marsh or Scarleton',                       goldPity:100, diamondPity:600 },
+  { id:'skeleton_fish',     name:'Skeleton Fish',         rarity:'epic',      base:0.02,  req:'Bobber in Burning Desert or Dragontail',                    goldPity:100, diamondPity:600 },
+  { id:'soul_fish',         name:'Soul Fish',             rarity:'epic',      base:0.02,  req:'Bobber in the Stronghold',                                  goldPity:100, diamondPity:600 },
+  { id:'golden_fish',       name:'Golden Fish',           rarity:'legendary', base:null,  req:'0% at 8 min → 100% at 12 min — Trophy Chance does not affect it', goldPity:100, diamondPity:600, specialNote:true },
+];
+
+const TROPHY_FROGS = [
+  { id:'common_frog',    name:'Common Frog',    rarity:'common',    base:0.25, req:'Caught everywhere',                                    goldPity:100, diamondPity:600 },
+  { id:'leap_frog',      name:'Leap Frog',      rarity:'uncommon',  base:0.20, req:'Caught while midair',                                  goldPity:100, diamondPity:600 },
+  { id:'wetlands_frog',  name:'Wetlands Frog',  rarity:'uncommon',  base:0.15, req:'Caught during rain',                                   goldPity:100, diamondPity:600 },
+  { id:'reality_hopper', name:'Reality Hopper', rarity:'uncommon',  base:0.10, req:'Fishing inside Wormholes on Lotus Atoll',              goldPity:100, diamondPity:600 },
+  { id:'blessed_frog',   name:'Blessed Frog',   rarity:'rare',      base:0.10, req:"Active Frogcoin blessing from Lotus Eater's Cave",     goldPity:100, diamondPity:600 },
+  { id:'bullfrog',       name:'Bullfrog',        rarity:'rare',      base:0.05, req:'Wearing Red Sweater',                                 goldPity:100, diamondPity:600 },
+  { id:'sea_frog',       name:'Sea Frog',        rarity:'rare',      base:0.05, req:'Caught while underwater',                             goldPity:100, diamondPity:600 },
+  { id:'cave_frog',      name:'Cave Frog',       rarity:'epic',      base:0.02, req:"In the Lotus Eater's Cave",                           goldPity:100, diamondPity:600 },
+  { id:'highlands_frog', name:'Highlands Frog',  rarity:'epic',      base:0.02, req:'In the Lotus Highlands',                              goldPity:100, diamondPity:600 },
+  { id:'tree_frog',      name:'Tree Frog',        rarity:'epic',      base:0.02, req:'Standing on leaves',                                 goldPity:100, diamondPity:600 },
+  { id:'exploding_frog', name:'Exploding Frog',  rarity:'uncommon',  base:1.00, req:'From Lily Pad explosion (guaranteed catch)',           goldPity:50,  diamondPity:300 },
+  { id:'puddle_jumper',  name:'Puddle Jumper',   rarity:'legendary', base:1.00, req:'Drops from Puddle Jumper Sea Creature (guaranteed)',  goldPity:50,  diamondPity:300 },
+];
+
+// ── Base tier rates (before any buffs) ──
+const BASE_GOLD    = 0.01996;
+const BASE_DIAMOND = 0.002;
+const BASE_SILVER  = 0.24451;
+const CHARM_BOOSTS = [0, 0.05, 0.10, 0.15, 0.17, 0.20, 0.25];
+
+// ══════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════
+let mode = 'crimson';
+let pityCounters = {};
+
+function currentData()  { return mode === 'crimson' ? TROPHY_FISH : TROPHY_FROGS; }
+function fsCap()        { return mode === 'crimson' ? 350 : 250; }
+function getFS()        { return Math.min(parseFloat(document.getElementById('fs-input').value)    || 0, fsCap()); }
+function getTC()        { return Math.min(parseFloat(document.getElementById('tc-input').value)    || 0, 150); }
+function getMana()      { return parseFloat(document.getElementById('mana-input').value) || 0; }
+function slugPetOn()    { return mode === 'crimson' && document.getElementById('buff-slug-pet').checked; }
+
+// ── Base catch chance for a fish (before TC multiplier) ──
+function fishBase(fish) {
+  if (fish.specialNote) return null;                          // Golden Fish — special mechanic
+  if (fish.manaScaled)  return Math.min(1, getMana() / 1000); // Mana Ray
+  return fish.base;
+}
+
+// ── Final catch chance per cast (after TC multiplier) ──
+// For Slugfish, this is the chance IF the cast meets the minimum time.
+// The cast-time floor is enforced separately in avgCastTime().
+function finalCatchChance(fish) {
+  const b = fishBase(fish);
+  if (b === null) return null;
+  return b * (1 + getTC() / 100);
+}
+
+// ── Average cast time in seconds ──
+// For Slugfish: effective cast time = max(normal cast time, min required time)
+function avgCastTime(fish) {
+  const cap         = fsCap();
+  const fs          = getFS();
+  const flashChance = parseInt(document.getElementById('flash-level').value) * 0.01;
+  const qbReduction = parseInt(document.getElementById('quick-bite').value)  * 0.05;
+  const BASE_TICKS  = 300;
+  const OVERHEAD    = 0.5;  // 0.5s overhead
+
+  const ticks    = BASE_TICKS - (Math.min(fs, cap) / cap) * BASE_TICKS;
+  const waitSec  = ticks / 20;
+  const biteWait = 2.5 * (1 - qbReduction) * (1 - flashChance);
+  let castTime   = waitSec + biteWait + OVERHEAD;
+
+  // Slugfish minimum cast time enforcement
+  if (fish && fish.isSlugfish) {
+    const minTime = slugPetOn() ? 10 : 20;
+    castTime = Math.max(castTime, minTime);
+  }
+
+  return castTime;
+}
+
+// ── Generic cast time (no fish-specific floor, used for casts/hr display) ──
+function genericCastTime() {
+  return avgCastTime(null);
+}
+
+// ── Tier rates — each buff is a separate multiplier applied to the base rate.
+//    Formula: BASE × (1+charm) × (1+midas) × (1+barrel) × ... etc.
+//    goldBonus / diamondBonus are the total multipliers minus 1, used for display only.
+function tierBonuses() {
+  const charm   = CHARM_BOOSTS[parseInt(document.getElementById('charm-level').value)] || 0;
+  const midas   = document.getElementById('buff-midas').checked   ? parseFloat(document.getElementById('midas-level').value)   / 100 : 0;
+  const radiant = document.getElementById('buff-radiant').checked ? parseFloat(document.getElementById('radiant-level').value) / 100 : 0;
+  const barrel  = document.getElementById('buff-barrel').checked  ? 0.10 : 0;
+  const lCrown  = document.getElementById('buff-lotus-crown').checked ? 0.10 : 0;
+
+  // Spinosaurus: +10% Gold & Diamond on Trophy Fish (Crimson only)
+  const spino   = (mode === 'crimson' && document.getElementById('buff-spino').checked)   ? 0.10 : 0;
+  // MYTHIC Frog Pet: +10% Gold & Diamond on Trophy Frogs (Lotus only)
+  const frogPet = (mode === 'lotus'   && document.getElementById('buff-frog-pet').checked) ? 0.10 : 0;
+
+  let gFrog = 0, dFrog = 0, hvGold = 0, hvDiamGold = 0, hvDiamDiam = 0;
+  if (mode === 'lotus') {
+    gFrog      = document.getElementById('buff-golden-froggles').checked  ? parseFloat(document.getElementById('golden-froggles-level').value)  / 100 : 0;
+    dFrog      = document.getElementById('buff-diamond-froggles').checked ? parseFloat(document.getElementById('diamond-froggles-level').value) / 100 : 0;
+    hvGold     = document.getElementById('buff-hiviz-gold').checked       ? 0.05 : 0;
+    hvDiamGold = document.getElementById('buff-hiviz-diamond').checked    ? 0.10 : 0;
+    hvDiamDiam = document.getElementById('buff-hiviz-diamond').checked    ? 0.05 : 0;
+  }
+
+  // Gold rate: BASE × each gold-affecting multiplier
+  // Affects gold: charm, midas, barrel, gFrog, hvGold, hvDiamGold, spino, frogPet
+  const goldRate = Math.min(1,
+    BASE_GOLD
+    * (1 + charm)
+    * (1 + midas)
+    * (1 + barrel)
+    * (1 + gFrog)
+    * (1 + hvGold)
+    * (1 + hvDiamGold)
+    * (1 + spino)
+    * (1 + frogPet)
+  );
+
+  // Diamond rate: BASE × each diamond-affecting multiplier
+  // Affects diamond: charm, radiant, lCrown, dFrog, hvDiamDiam, spino, frogPet
+  const diamondRate = Math.min(1,
+    BASE_DIAMOND
+    * (1 + charm)
+    * (1 + radiant)
+    * (1 + lCrown)
+    * (1 + dFrog)
+    * (1 + hvDiamDiam)
+    * (1 + spino)
+    * (1 + frogPet)
+  );
+
+  // For display: how much above base rate (shown as "+ X% bonus" in table)
+  const goldBonus    = goldRate    - BASE_GOLD;
+  const diamondBonus = diamondRate - BASE_DIAMOND;
+
+  return { goldBonus, diamondBonus, goldRate, diamondRate };
+}
+
+// ── Helpers ──
+function formatTime(hours) {
+  if (!hours || !isFinite(hours) || hours <= 0) return '—';
+  if (hours < 1/60) return '<1m';
+  if (hours < 1)    return Math.round(hours * 60) + 'm';
+  if (hours < 24)   return hours.toFixed(1) + 'h';
+  return (hours / 24).toFixed(1) + 'd';
+}
+
+function fmtPct(v, dec) {
+  if (v === null || v === undefined) return '—';
+  return (v * 100).toFixed(dec ?? 2) + '%';
+}
+
+// ══════════════════════════════════════════════════════
+//  MAIN UPDATE
+// ══════════════════════════════════════════════════════
+function update() {
+  syncVisibility();
+  const tc      = getTC();
+  const tiers   = tierBonuses();
+
+  // Generic cast time for casts/hr display (no slugfish floor)
+  const genericTime = genericCastTime();
+  const genericCPH  = 3600 / genericTime;
+
+  // FS bar
+  const fs  = getFS();
+  const cap = fsCap();
+  const pct = Math.min(100, (fs / cap) * 100);
+  const fsBar=document.getElementById('fs-bar');
+  const fsBarLabel=document.getElementById('fs-bar-label');
+  if(fsBar) fsBar.style.width = pct + '%';
+  if(fsBarLabel) fsBarLabel.textContent = fs + ' / ' + cap;
+  document.getElementById('fs-cap-display').textContent = pct >= 100
+    ? '✓ At cap — fish appear instantly'
+    : `${(cap - fs).toFixed(0)} pts away from cap`;
+  document.getElementById('fs-cap-note').textContent =
+    `cap: ${cap} (${mode === 'crimson' ? 'Crimson Isle' : 'Lotus Atoll'})`;
+
+  // Target fish
+  const targetId = document.getElementById('target-fish').value;
+  const target   = currentData().find(f => f.id === targetId);
+
+  // For target, use fish-specific cast time (applies Slugfish floor if needed)
+  const targetCastTime = target ? avgCastTime(target) : genericTime;
+  const targetCPH      = 3600 / targetCastTime;
+  const tChance        = target ? finalCatchChance(target) : null;
+  const tAnyHr         = (tChance !== null) ? tChance * targetCPH : null;
+  const tGoldHr        = (tAnyHr  !== null) ? tAnyHr  * tiers.goldRate    : null;
+  const tDiamHr        = (tAnyHr  !== null) ? tAnyHr  * tiers.diamondRate : null;
+
+  // Pity ETAs for target — use gold/diamond catches per hour, not any-tier
+  const gPityH = (tAnyHr && target) ? (target.goldPity    / tAnyHr) : null;
+  const dPityH = (tAnyHr && target) ? (target.diamondPity / tAnyHr) : null;
+
+  document.getElementById('target-req').textContent = target ? '⚠ ' + target.req : '';
+
+  // Stat cards
+  document.getElementById('stat-cph').textContent             = Math.round(genericCPH);
+  document.getElementById('stat-casttime').textContent        = genericTime.toFixed(2) + 's avg cast';
+  document.getElementById('stat-tph').textContent             = tAnyHr !== null ? tAnyHr.toFixed(2) : '—';
+  document.getElementById('stat-tph-sub').textContent         = target ? target.name + ' (any tier)' : '—';
+  document.getElementById('stat-gold-cph').textContent        = tGoldHr !== null ? tGoldHr.toFixed(3) : '—';
+  document.getElementById('stat-gold-cph-sub').textContent    = target ? target.name + ' Gold /hr' : 'gold tier';
+  document.getElementById('stat-diamond-cph').textContent     = tDiamHr !== null ? tDiamHr.toFixed(4) : '—';
+  document.getElementById('stat-diamond-cph-sub').textContent = target ? target.name + ' Diamond /hr' : 'diamond tier';
+  document.getElementById('stat-tc-final').textContent        = tc;
+  document.getElementById('stat-tc-mult').textContent         = (1 + tc / 100).toFixed(2) + '× multiplier';
+  document.getElementById('stat-catch-pct').textContent       = tChance !== null
+    ? fmtPct(tChance, tChance < 0.01 ? 3 : 2)
+    : (target?.specialNote ? 'Time-gated' : '—');
+  document.getElementById('stat-gold-pity').textContent       = formatTime(gPityH);
+  document.getElementById('stat-diamond-pity').textContent    = formatTime(dPityH);
+  document.getElementById('stat-gold-pity-sub').textContent   = target ? target.goldPity    + ' gold catches' : '100 catches';
+  document.getElementById('stat-diamond-pity-sub').textContent = target ? target.diamondPity + ' diam catches' : '600 catches';
+
+  // ── Table ──
+  const tbody = document.getElementById('trophy-tbody');
+  tbody.innerHTML = '';
+  currentData().forEach(fish => {
+    const fishCastTime = avgCastTime(fish);
+    const fishCPH      = 3600 / fishCastTime;
+    const fc           = finalCatchChance(fish);
+    const anyHr        = fc !== null ? fc * fishCPH : null;
+    const gHr          = anyHr !== null ? anyHr * tiers.goldRate    : null;
+    const dHr          = anyHr !== null ? anyHr * tiers.diamondRate : null;
+
+    // Pity ETAs: remaining catches at gold/diamond rate
+    const gPH = (anyHr && anyHr > 0) ? (fish.goldPity    / anyHr) : null;
+    const dPH = (anyHr && anyHr > 0) ? (fish.diamondPity / anyHr) : null;
+
+    const isTarget = fish.id === targetId;
+    const base     = fishBase(fish);
+    const baseStr  = fish.specialNote ? 'Time-gated' : (base !== null ? fmtPct(base, base < 0.01 ? 3 : 2) : '—');
+    const finalStr = fc !== null ? fmtPct(fc, fc < 0.01 ? 3 : 2) : (fish.specialNote ? 'Time-gated' : '—');
+
+    const tr = document.createElement('tr');
+    if (isTarget) tr.style.background = 'rgba(245,200,66,0.07)';
+    tr.innerHTML = `
+      <td>
+        <div class="fish-name" style="${isTarget ? 'color:var(--gold)' : ''}">${fish.name}</div>
+        <div class="fish-req">${fish.req}</div>
+      </td>
+      <td><span style="font-size:10px;font-weight:700;color:${RC[fish.rarity]}">${fish.rarity.toUpperCase()}</span></td>
+      <td style="font-family:var(--font-mono);font-size:11px;color:var(--teal)">${baseStr}</td>
+      <td style="font-family:var(--font-mono);font-size:11px;color:var(--teal)">${finalStr}</td>
+      <td style="font-family:var(--font-mono);font-size:11px;color:var(--text2)">${anyHr !== null ? anyHr.toFixed(2) + '/hr' : '—'}</td>
+      <td><span class="tier-badge tb-gold">${fmtPct(tiers.goldBonus, 1)} bonus</span></td>
+      <td><span class="tier-badge tb-diamond">${fmtPct(tiers.diamondBonus, 1)} bonus</span></td>
+      <td style="font-family:var(--font-mono);font-size:11px;color:var(--gold)">${gHr !== null ? gHr.toFixed(4) + '/hr' : '—'}</td>
+      <td style="font-family:var(--font-mono);font-size:11px;color:var(--diamond)">${dHr !== null ? dHr.toFixed(5) + '/hr' : '—'}</td>
+      <td style="font-family:var(--font-mono);font-size:11px;color:var(--text2)">${formatTime(gPH)}</td>
+      <td style="font-family:var(--font-mono);font-size:11px;color:var(--text2)">${formatTime(dPH)}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  renderPityTracker(tiers);
+}
+
+// ══════════════════════════════════════════════════════
+//  PITY TRACKER
+// ══════════════════════════════════════════════════════
+function renderPityTracker(tiers) {
+  const container = document.getElementById('pity-tracker-content');
+  container.innerHTML = currentData().map(fish => {
+    const fishCastTime = avgCastTime(fish);
+    const fishCPH      = 3600 / fishCastTime;
+    const fc           = finalCatchChance(fish);
+    const anyHr        = (fc !== null) ? fc * fishCPH : null;
+    const gHr          = anyHr !== null ? anyHr * tiers.goldRate    : null;
+    const dHr          = anyHr !== null ? anyHr * tiers.diamondRate : null;
+
+    const pc    = pityCounters[fish.id] || { gold: 0, diamond: 0 };
+    const gRem  = Math.max(0, fish.goldPity    - pc.gold);
+    const dRem  = Math.max(0, fish.diamondPity - pc.diamond);
+
+    // ETA = remaining gold catches needed ÷ gold catches per hour
+    const gLeft = (anyHr && anyHr > 0) ? (gRem / anyHr) : null;
+    const dLeft = (anyHr && anyHr > 0) ? (dRem / anyHr) : null;
+
+    const gBar  = Math.min(100, (pc.gold    / fish.goldPity)    * 100);
+    const dBar  = Math.min(100, (pc.diamond / fish.diamondPity) * 100);
+
+    return `<div class="pity-row">
+      <div class="fish-label" style="color:${RC[fish.rarity]}">${fish.name}</div>
+      <div style="display:flex;flex-direction:column;gap:5px;flex:1">
+        <div style="display:flex;align-items:center;gap:6px">
+          <span style="font-size:10px;color:var(--gold);font-family:var(--font-mono);min-width:36px">GOLD</span>
+          <input type="number" min="0" max="${fish.goldPity}" value="${pc.gold}"
+            oninput="setPity('${fish.id}','gold',this.value)">
+          <span style="font-size:10px;font-family:var(--font-mono);width:35px">
+            /${fish.goldPity}
+          </span>
+          <div class="pity-bar-wrap" style="flex:1;position:relative"><div class="pity-bar" style="width:${gBar}%;background:var(--gold)"></div></div>
+          <span style="font-size:10px;font-family:var(--font-mono);color:var(--text2);min-width:80px;text-align:right">
+            ${gRem > 0 ? gRem + ' left · ' + formatTime(gLeft) : '✓ PITY!'}
+          </span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <span style="font-size:10px;color:var(--diamond);font-family:var(--font-mono);min-width:36px">DIAM</span>
+          <input type="number" min="0" max="${fish.diamondPity}" value="${pc.diamond}"
+            oninput="setPity('${fish.id}','diamond',this.value)">
+          <span style="font-size:10px;font-family:var(--font-mono);width:35px">
+            /${fish.diamondPity}
+          </span>
+          <div class="pity-bar-wrap" style="flex:1;position:relative"><div class="pity-bar" style="width:${dBar}%;background:var(--diamond)"></div></div>
+          <span style="font-size:10px;font-family:var(--font-mono);color:var(--text2);min-width:80px;text-align:right">
+            ${dRem > 0 ? dRem + ' left · ' + formatTime(dLeft) : '✓ PITY!'}
+          </span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function setPity(fishId, tier, val) {
+  if (!pityCounters[fishId]) pityCounters[fishId] = { gold: 0, diamond: 0 };
+  pityCounters[fishId][tier] = Math.max(0, parseInt(val) || 0);
+  renderPityTracker(tierBonuses());
+}
+
+// ══════════════════════════════════════════════════════
+//  VISIBILITY — driven purely by JS, no CSS class conflicts
+// ══════════════════════════════════════════════════════
+function syncVisibility() {
+  const isLotus  = mode === 'lotus';
+  const isCrimson = mode === 'crimson';
+  const block = 'flex'; // these rows use flex layout
+
+  // Show/hide all mode-specific elements
+  document.querySelectorAll('.show-lotus').forEach(el => {
+    el.style.display = isLotus ? block : 'none';
+  });
+  document.querySelectorAll('.show-crimson').forEach(el => {
+    el.style.display = isCrimson ? block : 'none';
+  });
+
+  // Sub-select rows (shown only when parent checkbox is checked AND mode is right)
+  document.getElementById('midas-level-row').style.display =
+    document.getElementById('buff-midas').checked ? block : 'none';
+  document.getElementById('radiant-level-row').style.display =
+    document.getElementById('buff-radiant').checked ? block : 'none';
+
+  if (isLotus) {
+    document.getElementById('golden-froggles-row').style.display =
+      document.getElementById('buff-golden-froggles').checked ? block : 'none';
+    document.getElementById('diamond-froggles-row').style.display =
+      document.getElementById('buff-diamond-froggles').checked ? block : 'none';
+  } else {
+    document.getElementById('golden-froggles-row').style.display = 'none';
+    document.getElementById('diamond-froggles-row').style.display = 'none';
+  }
+}
+
+// ══════════════════════════════════════════════════════
+//  TARGET SELECT
+// ══════════════════════════════════════════════════════
+function populateTargetSelect() {
+  const sel  = document.getElementById('target-fish');
+  const prev = sel.value;
+  sel.innerHTML = '';
+  currentData().forEach(f => {
+    const b   = fishBase(f);
+    const opt = document.createElement('option');
+    opt.value = f.id;
+    const pctStr = f.specialNote
+      ? 'time-gated'
+      : (b !== null ? (b * 100).toFixed(b < 0.01 ? 3 : 2) + '%' : '?%');
+    opt.textContent = f.name + ' (' + pctStr + ')';
+    if (f.id === prev) opt.selected = true;
+    sel.appendChild(opt);
+  });
+  // Default target if previous selection doesn't exist in new mode
+  if (!currentData().find(f => f.id === sel.value)) {
+    sel.value = mode === 'crimson' ? 'moldfin' : 'tree_frog';
+  }
+}
+
+// Called when mana changes — rebuilds dropdown to update Mana Ray %
+function onManaChange() {
+  populateTargetSelect();
+  update();
+}
+
+// ══════════════════════════════════════════════════════
+//  MODE & UTILS
+// ══════════════════════════════════════════════════════
+function setMode(m) {
+  mode = m;
+  document.getElementById('tab-crimson').className = 'mode-tab' + (m === 'crimson' ? ' active' : '');
+  document.getElementById('tab-lotus').className   = 'mode-tab' + (m === 'lotus'   ? ' active' : '');
+  populateTargetSelect();
+  update();
+}
+
+function toggleSection(header) {
+  header.classList.toggle('collapsed');
+  header.nextElementSibling.classList.toggle('hidden');
+}
+
+// ── Init ──
+document.getElementById('fs-value').textContent =
+  document.getElementById('fs-input').value;
+
+populateTargetSelect();
+update();
+</script>
+</body>
+</html>
